@@ -1,0 +1,69 @@
+modules:
+  jira:globalPage:
+    - key: contextpulse-global-page
+      resource: main
+      resolver:
+        function: resolver
+      title: ContextPulse MCP
+  rovo:mcp:
+    - key: contextpulse-mcp
+      name: ContextPulse MCP
+      description: Turns live Jira team context into a project pulse, an issue handoff brief, and a personal focus list for Rovo and external MCP clients.
+      tools:
+        - name: get_project_pulse
+          description: Summarize a Jira project by key. Returns open counts by status and priority plus overdue, unassigned, stale, and high-priority issues that need attention. Use when asked how a project is doing, what is at risk, or what needs attention.
+          annotations:
+            readOnlyHint: true
+          function: project-pulse-function
+          inputSchema:
+            type: object
+            properties:
+              projectKey:
+                type: string
+                description: Jira project key, for example KAN
+            required:
+              - projectKey
+        - name: get_issue_context
+          description: Build a handoff brief for one Jira issue by key, including status, owner, priority, due date, labels, linked issues, comment count, and risk flags. Use before taking over, reviewing, or escalating an issue.
+          annotations:
+            readOnlyHint: true
+          function: issue-context-function
+          inputSchema:
+            type: object
+            properties:
+              issueKey:
+                type: string
+                description: Jira issue key, for example KAN-1
+            required:
+              - issueKey
+        - name: get_my_focus
+          description: List the current user's open Jira issues ordered for action, flagging overdue and high-priority work. Use when asked what I should work on next.
+          annotations:
+            readOnlyHint: true
+          function: my-focus-function
+          inputSchema:
+            type: object
+            properties:
+              limit:
+                type: number
+                description: Maximum number of issues to return, from 1 to 20
+  function:
+    - key: resolver
+      handler: resolvers/index.handler
+    - key: project-pulse-function
+      handler: mcp.getProjectPulse
+    - key: issue-context-function
+      handler: mcp.getIssueContext
+    - key: my-focus-function
+      handler: mcp.getMyFocus
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+permissions:
+  scopes:
+    - read:jira-work
+app:
+  runtime:
+    name: nodejs22.x
+  licensing:
+    enabled: false
